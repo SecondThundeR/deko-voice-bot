@@ -2,10 +2,11 @@ allowBuilds:
     esbuild: true
 
 minimumReleaseAgeExclude:
-    - tsdown@0.23.5
+    - tsdown@0.23.5 || 0.23.8
     - hono@4.13.19 || 4.13.21
     - "@grammyjs/types@5.2.0"
     - grammy@1.48.0
+    - rolldown-plugin-dts@0.30.3
 
 overrides:
     "@esbuild-kit/core-utils>esbuild": 0.25.12

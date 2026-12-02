@@ -32,7 +32,7 @@ src/backup-cron.ts  короткоживущий процесс ежедневн
 
 ## Локальный запуск
 
-Требуются Node.js 24, pnpm, PostgreSQL, FFmpeg и PostgreSQL client tools.
+Требуются Node.js 26, pnpm, PostgreSQL, FFmpeg и PostgreSQL client tools.
 
 ```sh
 pnpm install

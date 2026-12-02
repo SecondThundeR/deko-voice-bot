@@ -1,7 +1,7 @@
-FROM node:24.22.3-slim AS base
+FROM node:26.14.0-slim AS base
 WORKDIR /usr/src/app
 
-RUN npm install -g pnpm@12.21.0
+RUN npm install -g pnpm@12.25.1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
