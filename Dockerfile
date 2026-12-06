@@ -44,7 +44,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && echo "deb [signed-by=/usr/share/keyrings/postgres.gpg] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
     > /etc/apt/sources.list.d/pgdg.list \
     && apt-get update \
-    && apt-get install -y --no-install-recommends libatomic1 libstdc++6 libopus0 postgresql-client-18 \
+    && apt-get install -y --no-install-recommends libatomic1 libstdc++6 libopus0 libpq5 liblz4-1 libzstd1 zlib1g \
+    && client_dir="$(mktemp -d)" \
+    && chmod 755 "$client_dir" \
+    && (cd "$client_dir" && apt-get download postgresql-client-18) \
+    && dpkg-deb --extract "$client_dir"/postgresql-client-18_*.deb "$client_dir/extracted" \
+    && install -m 755 "$client_dir"/extracted/usr/lib/postgresql/18/bin/pg_dump \
+        "$client_dir"/extracted/usr/lib/postgresql/18/bin/pg_restore /usr/local/bin/ \
+    && mkdir -p /usr/share/doc/postgresql-client-18 \
+    && install -m 644 "$client_dir"/extracted/usr/share/doc/postgresql-client-18/copyright \
+        /usr/share/doc/postgresql-client-18/ \
+    && rm -rf "$client_dir" \
     && apt-get purge -y --auto-remove curl gnupg \
     && rm -rf /var/lib/apt/lists/*
 
