@@ -68,15 +68,15 @@ openssl rand -base64 32
 Основной сервис собирается из корневого `Dockerfile`. Миграции запускаются Railway pre-deploy command:
 
 ```sh
-pnpm db:migrate
+node ./drizzle/migrate.ts
 ```
 
-Стандартная команда запуска контейнера — `node ./dist/main.mjs`.
+Стандартная команда запуска контейнера — `node --enable-source-maps ./dist/main.mjs`.
 
 Для ежедневного бэкапа создайте второй Railway Cron service из того же репозитория и Dockerfile:
 
 - cron schedule: `0 21 * * *` — это 00:00 по Минску (UTC+3);
-- start command: `node ./dist/backup-cron.mjs`;
+- start command: `node --enable-source-maps ./dist/backup-cron.mjs`;
 - переменные: `BOT_TOKEN`, `DATABASE_URL`, `BACKUP_ENCRYPTION_KEY`, `BACKUP_CHAT_ID` и настройки логов.
 
 `BACKUP_CHAT_ID` должен указывать на закрытый канал, куда бот может отправлять документы. Если переменная отсутствует, cron пишет в лог, что бэкап отключён, и завершается с кодом 0. При ошибке выполняются три попытки, после чего бот старается отправить в канал текстовое уведомление и завершает процесс с ненулевым кодом.
@@ -102,7 +102,7 @@ pnpm backup:crypto decrypt backup.dump.enc backup.dump
 
 1. Выполнить `/maintenance` и `/export` на старой версии.
 2. Остановить старый bot deployment, чтобы он больше не обращался к базе.
-3. Развернуть новую версию с Railway pre-deploy command `pnpm db:migrate`.
+3. Развернуть новую версию с Railway pre-deploy command `node ./drizzle/migrate.ts`.
 4. Проверить `/voices`, inline-отправку, `/mydata`, `/export` и затем выключить `/maintenance`.
 5. После успешной проверки удалить старые Railway API и Redis services.
 

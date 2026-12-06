@@ -1,8 +1,12 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-    entry: ["src/main.ts", "src/backup-cron.ts"],
-    target: "node26",
+    entry: {
+        main: "src/main.ts",
+        "backup-cron": "src/backup-cron.ts",
+    },
+    format: "esm",
+    fixedExtension: true,
     sourcemap: true,
     minify: true,
     dts: false,

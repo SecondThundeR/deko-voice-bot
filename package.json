@@ -18,8 +18,8 @@
     "scripts": {
         "dev": "NODE_ENV=development node --watch ./src/main.ts",
         "build": "tsdown --config tsdown.config.ts",
-        "start": "NODE_ENV=production node ./dist/main.mjs",
-        "start:backup-cron": "NODE_ENV=production node ./dist/backup-cron.mjs",
+        "start": "NODE_ENV=production node --enable-source-maps ./dist/main.mjs",
+        "start:backup-cron": "NODE_ENV=production node --enable-source-maps ./dist/backup-cron.mjs",
         "test": "node --test",
         "typecheck": "tsc",
         "lint": "biome check",
