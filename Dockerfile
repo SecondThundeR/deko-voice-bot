@@ -13,6 +13,23 @@ FROM tooling AS prod-deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --prod --frozen-lockfile
 
+FROM debian:trixie-slim AS ffmpeg-build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential ca-certificates curl libopus-dev nasm pkg-config xz-utils
+
+WORKDIR /usr/src/ffmpeg
+# Keep the native build limited to the bot's local MP3-to-Ogg/Opus path.
+RUN curl -fsSLo /tmp/ffmpeg.tar.xz https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz \
+    && echo '8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac  /tmp/ffmpeg.tar.xz' | sha256sum -c - \
+    && tar -xJf /tmp/ffmpeg.tar.xz --strip-components=1 \
+    && ./configure --disable-everything --disable-autodetect --disable-network \
+        --disable-doc --disable-ffplay --disable-ffprobe --disable-avdevice \
+        --enable-libopus --enable-demuxer=mp3 --enable-decoder=mp3,mp3float \
+        --enable-parser=mpegaudio --enable-encoder=libopus --enable-muxer=ogg \
+        --enable-protocol=file --enable-filter=aresample \
+    && make -j"$(nproc)" ffmpeg \
+    && strip ffmpeg
+
 FROM debian:trixie-slim AS release
 WORKDIR /usr/src/app
 
@@ -27,13 +44,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && echo "deb [signed-by=/usr/share/keyrings/postgres.gpg] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
     > /etc/apt/sources.list.d/pgdg.list \
     && apt-get update \
-    && apt-get install -y --no-install-recommends libatomic1 libstdc++6 postgresql-client-18 \
+    && apt-get install -y --no-install-recommends libatomic1 libstdc++6 libopus0 postgresql-client-18 \
     && apt-get purge -y --auto-remove curl gnupg \
     && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
 COPY --from=tooling /usr/local/bin/node /usr/local/bin/docker-entrypoint.sh /usr/local/bin/
-COPY --from=mwader/static-ffmpeg:8.1.2 /ffmpeg /usr/local/bin/
+COPY --from=ffmpeg-build /usr/src/ffmpeg/ffmpeg /usr/local/bin/
+COPY --from=ffmpeg-build /usr/src/ffmpeg/COPYING.LGPLv2.1 /usr/src/ffmpeg/LICENSE.md /usr/share/doc/ffmpeg/
 RUN groupadd --gid 1000 node \
     && useradd --uid 1000 --gid node --shell /bin/bash --create-home node
 COPY --from=prod-deps --chown=node:node /usr/src/app/node_modules node_modules

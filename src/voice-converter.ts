@@ -66,6 +66,7 @@ export async function downloadAndConvertVoice(
                 "-y",
                 "-i",
                 inputPath,
+                "-vn",
                 "-c:a",
                 "libopus",
                 outputPath,
