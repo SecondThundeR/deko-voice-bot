@@ -42,17 +42,17 @@
         "callback-data": "1.1.1",
         "drizzle-orm": "0.45.4",
         "grammy": "1.48.0",
-        "hono": "4.13.23",
+        "hono": "5.0.0",
         "pino": "10.4.0",
         "pino-pretty": "13.2.0",
-        "postgres": "4.2.0",
+        "postgres": "4.3.0",
         "valibot": "1.6.0"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.10",
         "@types/node": "26.6.11",
         "drizzle-kit": "0.31.11",
-        "tsdown": "0.23.8",
+        "tsdown": "0.23.9",
         "typescript": "7.0.2"
     }
 }
