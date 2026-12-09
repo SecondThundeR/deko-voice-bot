@@ -8,9 +8,9 @@ overrides:
     "@esbuild-kit/core-utils>esbuild": 0.25.12
 
 permissions:
-  tsdown:
-    skills: true
+    tsdown:
+        skills: true
 
 skills:
-  dirs:
-    - .agents/skills
+    dirs:
+        - .agents/skills
